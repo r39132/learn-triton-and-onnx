@@ -12,8 +12,10 @@ Saved artefacts (NumPy .npz):
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 from sklearn.datasets import make_blobs
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
@@ -27,7 +29,14 @@ def generate(
     n_classes: int = config.NUM_CLASSES,
     random_state: int = config.RANDOM_SEED,
     data_dir: Path = config.DATA_DIR,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+) -> tuple[
+    npt.NDArray[Any],
+    npt.NDArray[Any],
+    npt.NDArray[Any],
+    npt.NDArray[Any],
+    npt.NDArray[Any],
+    npt.NDArray[Any],
+]:
     """Generate, scale, and persist a multi-class blob dataset.
 
     Returns
@@ -63,13 +72,14 @@ def generate(
     np.savez(data_dir / "test.npz", X=X_test, y=y_test)
 
     print(
-        f"Dataset saved to {data_dir}  "
-        f"train={len(y_train)} val={len(y_val)} test={len(y_test)}"
+        f"Dataset saved to {data_dir}  " f"train={len(y_train)} val={len(y_val)} test={len(y_test)}"
     )
     return X_train, y_train, X_val, y_val, X_test, y_test
 
 
-def load(split: str = "train", data_dir: Path = config.DATA_DIR) -> tuple[np.ndarray, np.ndarray]:
+def load(
+    split: str = "train", data_dir: Path = config.DATA_DIR
+) -> tuple[npt.NDArray[Any], npt.NDArray[Any]]:
     """Load a previously generated split from disk."""
     path = data_dir / f"{split}.npz"
     if not path.exists():

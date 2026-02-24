@@ -31,6 +31,8 @@ from __future__ import annotations
 
 import math
 import time
+from collections.abc import Callable
+from typing import Any
 
 import torch
 
@@ -58,14 +60,14 @@ def softmax_triton(x: torch.Tensor) -> torch.Tensor:
     except ImportError as e:
         raise ImportError("Install triton: `uv pip install triton`") from e
 
-    @triton.jit  # type: ignore[misc]
-    def _kernel(
+    @triton.jit  # type: ignore[untyped-decorator]
+    def _kernel(  # type: ignore[no-untyped-def]
         x_ptr,
         y_ptr,
         n_cols,
         BLOCK_SIZE: tl.constexpr,
     ) -> None:
-        row = tl.program_id(0)                              # one program per row
+        row = tl.program_id(0)  # one program per row
         row_start = row * n_cols
         cols = tl.arange(0, BLOCK_SIZE)
         mask = cols < n_cols
@@ -96,7 +98,7 @@ def benchmark(n_rows: int = 1024, n_cols: int = 512, n_warmup: int = 25, n_runs:
     _require_gpu()
     x = torch.randn(n_rows, n_cols, device="cuda")
 
-    def _time(fn: callable) -> float:  # type: ignore[type-arg]
+    def _time(fn: Callable[..., Any]) -> float:
         for _ in range(n_warmup):
             fn(x)
         torch.cuda.synchronize()

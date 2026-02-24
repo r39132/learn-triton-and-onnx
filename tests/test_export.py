@@ -1,18 +1,16 @@
 """Tests for ONNX export."""
 
 import numpy as np
+import onnx
 import pytest
 import torch
-import onnx
-
-from learn_triton_onnx.model import MLP
 from learn_triton_onnx.export import export
+from learn_triton_onnx.model import MLP
 
 
 @pytest.fixture(scope="module")
 def onnx_path(tmp_path_factory: pytest.TempPathFactory):  # type: ignore[return]
     """Train a tiny model and export it; return the ONNX path."""
-    import numpy as np
     from learn_triton_onnx.data import generate
 
     data_dir = tmp_path_factory.mktemp("data")
@@ -22,6 +20,7 @@ def onnx_path(tmp_path_factory: pytest.TempPathFactory):  # type: ignore[return]
 
     # Train just a couple of steps so the checkpoint exists
     from learn_triton_onnx.train import train as _train
+
     _train(
         n_features=2,
         n_classes=3,
@@ -52,6 +51,7 @@ def test_onnx_valid(onnx_path) -> None:  # type: ignore[no-untyped-def]
 
 def test_onnx_input_output_names(onnx_path) -> None:  # type: ignore[no-untyped-def]
     import onnxruntime as ort
+
     sess = ort.InferenceSession(str(onnx_path))
     assert sess.get_inputs()[0].name == "features"
     assert sess.get_outputs()[0].name == "log_probs"

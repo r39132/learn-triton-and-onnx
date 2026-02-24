@@ -27,6 +27,8 @@ Usage
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
+from typing import Any
 
 import torch
 
@@ -60,20 +62,20 @@ def relu_triton(x: torch.Tensor, block_size: int = 1024) -> torch.Tensor:
     except ImportError as e:
         raise ImportError("Install triton: `uv pip install triton`") from e
 
-    @triton.jit  # type: ignore[misc]
-    def _kernel(
-        x_ptr,       # pointer to input tensor
-        y_ptr,       # pointer to output tensor
+    @triton.jit  # type: ignore[untyped-decorator]
+    def _kernel(  # type: ignore[no-untyped-def]
+        x_ptr,  # pointer to input tensor
+        y_ptr,  # pointer to output tensor
         n_elements,  # total number of elements
         BLOCK_SIZE: tl.constexpr,  # compile-time constant
     ) -> None:
         # Each program handles BLOCK_SIZE consecutive elements.
-        pid = tl.program_id(axis=0)                       # which block am I?
+        pid = tl.program_id(axis=0)  # which block am I?
         offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
-        mask = offsets < n_elements                        # guard OOB loads
+        mask = offsets < n_elements  # guard OOB loads
 
         x_vals = tl.load(x_ptr + offsets, mask=mask)
-        y_vals = tl.maximum(x_vals, 0.0)                  # ReLU
+        y_vals = tl.maximum(x_vals, 0.0)  # ReLU
         tl.store(y_ptr + offsets, y_vals, mask=mask)
 
     assert x.is_contiguous(), "x must be contiguous"
@@ -90,7 +92,7 @@ def benchmark(size: int = 1 << 20, n_warmup: int = 25, n_runs: int = 100) -> Non
     _require_gpu()
     x = torch.randn(size, device="cuda", dtype=torch.float32)
 
-    def _time(fn: callable) -> float:  # type: ignore[type-arg]
+    def _time(fn: Callable[..., Any]) -> float:
         for _ in range(n_warmup):
             fn(x)
         torch.cuda.synchronize()

@@ -11,8 +11,9 @@ Key concepts demonstrated
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
-import numpy as np
+import numpy.typing as npt
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
@@ -22,7 +23,7 @@ from learn_triton_onnx.data import load
 from learn_triton_onnx.model import MLP
 
 
-def _to_tensor(X: np.ndarray, y: np.ndarray, device: torch.device) -> TensorDataset:
+def _to_tensor(X: npt.NDArray[Any], y: npt.NDArray[Any], device: torch.device) -> TensorDataset:
     return TensorDataset(
         torch.from_numpy(X).to(device),
         torch.from_numpy(y).to(device),

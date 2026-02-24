@@ -13,7 +13,6 @@ Run:
 import sys
 
 import torch
-
 from learn_triton_onnx import config
 
 if not config.ENABLE_TRITON:
@@ -34,7 +33,8 @@ except ImportError:
     sys.exit(1)
 
 # ── Lesson 1: ReLU ────────────────────────────────────────────────────────────
-from learn_triton_onnx.kernels.relu import relu_triton, relu_torch, benchmark as relu_bench
+from learn_triton_onnx.kernels.relu import benchmark as relu_bench  # noqa: E402
+from learn_triton_onnx.kernels.relu import relu_torch, relu_triton  # noqa: E402
 
 print("=" * 60)
 print("LESSON 1 — Element-wise ReLU kernel")
@@ -47,7 +47,8 @@ print(f"Max absolute difference (Triton vs PyTorch): {max_diff:.2e}  ✓")
 relu_bench()
 
 # ── Lesson 2: Softmax ─────────────────────────────────────────────────────────
-from learn_triton_onnx.kernels.softmax import softmax_triton, softmax_torch, benchmark as sm_bench
+from learn_triton_onnx.kernels.softmax import benchmark as sm_bench  # noqa: E402
+from learn_triton_onnx.kernels.softmax import softmax_torch, softmax_triton  # noqa: E402
 
 print("\n" + "=" * 60)
 print("LESSON 2 — Row-wise Softmax kernel")
@@ -60,7 +61,8 @@ print(f"Max absolute difference (Triton vs PyTorch): {max_diff2:.2e}  ✓")
 sm_bench()
 
 # ── Lesson 3: Matrix Multiply ─────────────────────────────────────────────────
-from learn_triton_onnx.kernels.matmul import matmul_triton, matmul_torch, benchmark as mm_bench
+from learn_triton_onnx.kernels.matmul import benchmark as mm_bench  # noqa: E402
+from learn_triton_onnx.kernels.matmul import matmul_torch, matmul_triton  # noqa: E402
 
 print("\n" + "=" * 60)
 print("LESSON 3 — Tiled Matrix Multiplication (GEMM)")

@@ -18,8 +18,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import torch
 import onnx
+import torch
 
 from learn_triton_onnx import config
 from learn_triton_onnx.model import MLP
@@ -59,7 +59,7 @@ def export(
         str(onnx_path),
         export_params=True,
         opset_version=opset,
-        do_constant_folding=True,          # Fold constant sub-expressions
+        do_constant_folding=True,  # Fold constant sub-expressions
         input_names=["features"],
         output_names=["log_probs"],
         dynamic_axes={

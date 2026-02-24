@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
+from typing import Any
 
-import numpy as np
+import numpy.typing as npt
 import onnxruntime as ort
 import torch
 
@@ -25,7 +26,7 @@ from learn_triton_onnx.data import load
 from learn_triton_onnx.model import MLP
 
 
-def _pytorch_accuracy(model: MLP, X: np.ndarray, y: np.ndarray) -> float:
+def _pytorch_accuracy(model: MLP, X: npt.NDArray[Any], y: npt.NDArray[Any]) -> float:
     model.eval()
     with torch.no_grad():
         logp = model(torch.from_numpy(X))
@@ -33,7 +34,7 @@ def _pytorch_accuracy(model: MLP, X: np.ndarray, y: np.ndarray) -> float:
     return float((preds == y).mean())
 
 
-def _ort_accuracy(session: ort.InferenceSession, X: np.ndarray, y: np.ndarray) -> float:
+def _ort_accuracy(session: ort.InferenceSession, X: npt.NDArray[Any], y: npt.NDArray[Any]) -> float:
     input_name = session.get_inputs()[0].name
     logp = session.run(None, {input_name: X})[0]
     preds = logp.argmax(axis=1)

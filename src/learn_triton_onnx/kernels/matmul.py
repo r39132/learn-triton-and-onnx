@@ -31,6 +31,8 @@ Usage
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
+from typing import Any
 
 import torch
 
@@ -64,20 +66,27 @@ def matmul_triton(
     except ImportError as e:
         raise ImportError("Install triton: `uv pip install triton`") from e
 
-    @triton.jit  # type: ignore[misc]
-    def _kernel(
-        a_ptr, b_ptr, c_ptr,
-        M, N, K,
-        stride_am, stride_ak,
-        stride_bk, stride_bn,
-        stride_cm, stride_cn,
+    @triton.jit  # type: ignore[untyped-decorator]
+    def _kernel(  # type: ignore[no-untyped-def]
+        a_ptr,
+        b_ptr,
+        c_ptr,
+        M,
+        N,
+        K,
+        stride_am,
+        stride_ak,
+        stride_bk,
+        stride_bn,
+        stride_cm,
+        stride_cn,
         BLOCK_M: tl.constexpr,
         BLOCK_N: tl.constexpr,
         BLOCK_K: tl.constexpr,
     ) -> None:
         # ── Identify the output tile this program computes ────────────────────
-        pid_m = tl.program_id(0)   # row-tile index
-        pid_n = tl.program_id(1)   # col-tile index
+        pid_m = tl.program_id(0)  # row-tile index
+        pid_n = tl.program_id(1)  # col-tile index
 
         # Ranges of row / column indices in this tile
         rm = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
@@ -96,11 +105,13 @@ def matmul_triton(
 
             a_tile = tl.load(
                 a_ptr + rm[:, None] * stride_am + rk[None, :] * stride_ak,
-                mask=a_mask, other=0.0,
+                mask=a_mask,
+                other=0.0,
             )
             b_tile = tl.load(
                 b_ptr + rk[:, None] * stride_bk + rn[None, :] * stride_bn,
-                mask=b_mask, other=0.0,
+                mask=b_mask,
+                other=0.0,
             )
 
             acc += tl.dot(a_tile, b_tile)
@@ -122,13 +133,23 @@ def matmul_triton(
     C = torch.empty((M, N), device=A.device, dtype=A.dtype)
     grid = (triton.cdiv(M, block_m), triton.cdiv(N, block_n))
     _kernel[grid](
-        A, B, C,
-        M, N, K,
-        A.stride(0), A.stride(1),
-        B.stride(0), B.stride(1),
-        C.stride(0), C.stride(1),
-        BLOCK_M=block_m, BLOCK_N=block_n, BLOCK_K=block_k,
-        num_stages=num_stages, num_warps=num_warps,
+        A,
+        B,
+        C,
+        M,
+        N,
+        K,
+        A.stride(0),
+        A.stride(1),
+        B.stride(0),
+        B.stride(1),
+        C.stride(0),
+        C.stride(1),
+        BLOCK_M=block_m,
+        BLOCK_N=block_n,
+        BLOCK_K=block_k,
+        num_stages=num_stages,
+        num_warps=num_warps,
     )
     return C
 
@@ -146,7 +167,7 @@ def benchmark(
     B = torch.randn(K, N, device="cuda", dtype=torch.float16)
     flops = 2 * M * N * K  # multiply-add counted as 2 ops
 
-    def _time(fn: callable) -> float:  # type: ignore[type-arg]
+    def _time(fn: Callable[..., Any]) -> float:
         for _ in range(n_warmup):
             fn(A, B)
         torch.cuda.synchronize()

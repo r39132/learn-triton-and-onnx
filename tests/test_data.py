@@ -1,9 +1,9 @@
 """Tests for data generation and loading."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
-
-from learn_triton_onnx import config
 from learn_triton_onnx.data import generate, load
 
 
@@ -56,6 +56,6 @@ def test_load_round_trip(tmp_path_factory: pytest.TempPathFactory) -> None:
     np.testing.assert_array_equal(y_gen, y_loaded)
 
 
-def test_load_missing_raises(tmp_path: pytest.TempPath) -> None:  # type: ignore[type-arg]
+def test_load_missing_raises(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         load("train", data_dir=tmp_path)

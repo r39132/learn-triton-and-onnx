@@ -1,8 +1,7 @@
 """Tests for the MLP model architecture."""
 
-import torch
 import pytest
-
+import torch
 from learn_triton_onnx.model import MLP
 
 
