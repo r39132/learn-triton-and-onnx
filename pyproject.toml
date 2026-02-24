@@ -10,10 +10,10 @@ readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "Sid Anand", email = "sanand@apache.org" }]
 dependencies = [
-    "torch>=2.2.0",
+    "torch>=2.1.0,<2.3.0",  # 2.3+ dropped macOS x86_64 wheels
     "onnx>=1.16.0",
-    "onnxruntime>=1.18.0",
-    "numpy>=1.26.0",
+    "onnxruntime>=1.16.0,<1.19.0",  # 1.19+ dropped macOS x86_64 wheels
+    "numpy>=1.26.0,<2.0",  # torch 2.2.x and onnxruntime 1.18.x require NumPy 1.x ABI
     "scikit-learn>=1.4.0",
     "python-dotenv>=1.0.0",
 ]
