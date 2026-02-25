@@ -12,6 +12,17 @@ just complex enough to be interesting, simple enough to stay out of your way.
 
 ---
 
+## Concepts
+
+Detailed concept guides live in the [`docs/`](docs/) folder:
+
+| Guide | What it covers |
+|-------|---------------|
+| [Triton Concepts](docs/triton-concepts.md) | GPU execution model, `@triton.jit`, `tl.program_id`, `tl.load`/`tl.store`, element-wise kernels, row reductions, tiled GEMM |
+| [ONNX Concepts](docs/onnx-concepts.md) | ONNX graph model, `torch.onnx.export`, opsets, dynamic axes, `onnx.checker`, ONNX Runtime sessions, execution providers, latency benchmarking |
+
+---
+
 ## Quick Start
 
 ```bash
